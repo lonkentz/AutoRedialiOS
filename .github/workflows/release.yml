@@ -2,7 +2,7 @@ name: Publish IPA Release
 
 on:
   workflow_run:
-    workflows: ["Build AR智拨 iOS IPA"]
+    workflows: ["Build AR智拨 iOS IPA", "Build AR智拨 iOS IPA (Intel)"]
     types: [completed]
 
 permissions:
