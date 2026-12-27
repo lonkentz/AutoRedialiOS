@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract sources and fix CXCall UUID
+      - name: Extract sources and apply fixes
         shell: bash
         run: |
           python3 - <<'PY'
@@ -29,8 +29,17 @@ jobs:
               if d:
                   os.makedirs(d, exist_ok=True)
               open(p, 'wb').write(b)
+          vc = open('src/ViewController.m', encoding='utf-8').read()
+          vc = vc.replace('self.startBtn.heightAnchor.constraintEqualToConstant(50).active = YES;',
+                          '[self.startBtn.heightAnchor constraintEqualToConstant:50].active = YES;')
+          vc = vc.replace('self.logView.heightAnchor.constraintEqualToConstant(240).active = YES;',
+                          '[self.logView.heightAnchor constraintEqualToConstant:240].active = YES;')
+          open('src/ViewController.m', 'wb').write(vc.encode('utf-8'))
+          hd = open('src/ARCallEngine.h', encoding='utf-8').read()
+          hd = hd.replace('- (NSString *)logPath;', '- (NSString *)logPath;\n- (void)log:(NSString *)line;')
+          open('src/ARCallEngine.h', 'wb').write(hd.encode('utf-8'))
           PY
-          grep -n 'call.UUID' src/ARCallEngine.m
+          grep -n 'call.UUID\|constraintEqualToConstant\|log:(NSString' src/ARCallEngine.m src/ViewController.m src/ARCallEngine.h
 
       - name: Build IPA
         run: bash build.sh
