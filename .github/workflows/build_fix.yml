@@ -1,0 +1,42 @@
+name: Build AR智拨 iOS IPA (Intel)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract sources and fix CXCall UUID
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, os, re
+          s = open('.github/workflows/build_alt.yml', encoding='utf-8').read()
+          for pm in re.finditer(r'"([^"]+)": \(\n(.*?)\n            \),', s, re.S):
+              p, body = pm.group(1), pm.group(2)
+              if p.startswith('.github/'):
+                  continue
+              b = base64.b64decode(''.join(re.findall(r'"([^"]+)"', body)))
+              if p == 'src/ARCallEngine.m':
+                  b = b.replace(b'call.uuid.UUIDString', b'call.UUID.UUIDString')
+              d = os.path.dirname(p)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              open(p, 'wb').write(b)
+          PY
+          grep -n 'call.UUID' src/ARCallEngine.m
+
+      - name: Build IPA
+        run: bash build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoRedial_iOS_i1
+          path: AutoRedial_iOS_i1.ipa
