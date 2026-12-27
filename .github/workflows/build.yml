@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Generate sources
         shell: bash
@@ -54,7 +54,7 @@ jobs:
             ),
             ".github/workflows/build.yml": (
                 "bmFtZTogQnVpbGQgQVLmmbrmi6ggaU9TIElQQQoKb246CiAgcHVzaDoKICAgIGJyYW5jaGVzOiBbIG1haW4sIG1hc3RlciBdCiAgd29ya2Zsb3"
-                "dfZGlzcGF0Y2g6Cgpqb2JzOgogIGJ1aWxkOgogICAgcnVucy1vbjogbWFjb3MtMTQKICAgIHN0ZXBzOgogICAgICAtIG5hbWU6IENoZWNrb3V0"
+                "dfZGlzcGF0Y2g6Cgpqb2JzOgogIGJ1aWxkOgogICAgcnVucy1vbjogbWFjb3MtMTUKICAgIHN0ZXBzOgogICAgICAtIG5hbWU6IENoZWNrb3V0"
                 "CiAgICAgICAgdXNlczogYWN0aW9ucy9jaGVja291dEB2NAoKICAgICAgLSBuYW1lOiBCdWlsZCBJUEEKICAgICAgICBydW46IGJhc2ggYnVpbG"
                 "Quc2gKCiAgICAgIC0gbmFtZTogVXBsb2FkIElQQQogICAgICAgIHVzZXM6IGFjdGlvbnMvdXBsb2FkLWFydGlmYWN0QHY0CiAgICAgICAgd2l0"
                 "aDoKICAgICAgICAgIG5hbWU6IEF1dG9SZWRpYWxfaU9TX2kxCiAgICAgICAgICBwYXRoOiBBdXRvUmVkaWFsX2lPU19pMS5pcGEK"
