@@ -1,0 +1,38 @@
+name: Publish IPA Release
+
+on:
+  workflow_run:
+    workflows: ["Build AR智拨 iOS IPA"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: AutoRedial_iOS_i1
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+      - name: Unwrap IPA and publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          ls -la artifacts
+          if [ -f artifacts/AutoRedial_iOS_i1.ipa ]; then
+            cp artifacts/AutoRedial_iOS_i1.ipa AutoRedial_iOS_i1.ipa
+          else
+            unzip -o artifacts/AutoRedial_iOS_i1.zip -d unwrapped
+            find unwrapped -name '*.ipa' -exec cp {} AutoRedial_iOS_i1.ipa \; -quit
+          fi
+          ls -la AutoRedial_iOS_i1.ipa
+          gh release delete i1 --yes || true
+          gh release create i1 AutoRedial_iOS_i1.ipa --title "AR智拨 iOS i1 (TrollStore)" --notes "Core auto-redial + answer/busy detection for iOS 17.0 with TrollStore 2"
